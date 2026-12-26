@@ -5,7 +5,7 @@ import org.bitbucket.thinbus.junitjs.Tests;
 import org.junit.runner.RunWith;
 
 /**
- * Note this test has deliberate failures so it is given a none standard name so that it is ingored by mvn surefire plugin!
+ * Note this test has deliberate failures so its name does not match the Maven Surefire plugin includes.
  */
 @Tests({
 	"ExampleTestOne.js",
@@ -13,6 +13,6 @@ import org.junit.runner.RunWith;
 	"TestFileUnderTest.js"
 })
 @RunWith(JSRunner.class)
-public class ExampleTestSuite {
+public class ExampleTestSuiteManual {
 	
 }
