@@ -1,5 +1,13 @@
 # JUnit-JS :: JUnit Runner for Javascript Tests using GraalVM Polyglot
 
+<!-- github-only:start -->
+[![Build](https://github.com/simbo1905/junit-js/actions/workflows/ci.yml/badge.svg)](https://github.com/simbo1905/junit-js/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/org.bitbucket.thinbus/junit-js)](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0.txt)
+![Java 21+](https://img.shields.io/badge/Java-21%2B-orange)
+[![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/junit-js/blob/main/.agents/skills/junit-js/SKILL.md)
+<!-- github-only:end -->
+
 Copyright (c) 2000 - 2014 Benji Weber  
 Copyright (c) 2015, 2019, 2025 Simon Massey
 
@@ -24,6 +32,55 @@ This was originallly a fork of https://github.com/benjiman/junit-js to get it up
 **Requirements:**
 - Java 21 or higher
 - Maven 3.6+ or Gradle 7+
+
+## Installation / Maven Central
+
+Browse all published versions on Maven Central: [central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions)
+
+JUnit-JS is a JUnit runner that executes JavaScript test suites inside the JVM using GraalVM JavaScript, so you can test your JavaScript with the same JUnit infrastructure as your Java tests.
+
+**Maven:**
+
+```xml
+<dependency>
+    <groupId>org.bitbucket.thinbus</groupId>
+    <artifactId>junit-js</artifactId>
+    <version>2.0.1</version>
+    <scope>test</scope>
+</dependency>
+```
+
+**Gradle (Groovy DSL):**
+
+```groovy
+testImplementation 'org.bitbucket.thinbus:junit-js:2.0.1'
+```
+
+**Gradle (Kotlin DSL):**
+
+```kotlin
+testImplementation("org.bitbucket.thinbus:junit-js:2.0.1")
+```
+
+**sbt:**
+
+```scala
+libraryDependencies += "org.bitbucket.thinbus" % "junit-js" % "2.0.1" % Test
+```
+
+**Quick usage** — annotate a test suite with the JavaScript files to run and the JS runner:
+
+```java
+import org.bitbucket.thinbus.junitjs.JSRunner;
+import org.bitbucket.thinbus.junitjs.Tests;
+import org.junit.runner.RunWith;
+
+@Tests({"ExampleTestOne.js", "ExampleTestTwo.js"})
+@RunWith(JSRunner.class)
+public class ExampleTestSuite { }
+```
+
+See the [Using](#using) section below for a full example, including the JavaScript side. Running the tests requires GraalVM JavaScript on Java 21+.
 
 ## Using
 
