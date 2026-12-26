@@ -11,62 +11,13 @@
 Copyright (c) 2000 - 2014 Benji Weber  
 Copyright (c) 2015, 2019, 2025 Simon Massey
 
-This was originallly a fork of https://github.com/benjiman/junit-js to get it up onto maven central. Yet that was based on Rhino and Nashorn on Java 8. It has now been upgraded to Java 21 on GraalVM to that JavaScript or EMCAScript can be tested against Java. 
+This was originally a fork of https://github.com/benjiman/junit-js to get it up onto Maven Central. That original was based on Rhino and then Nashorn on Java 8. It has since been upgraded to Java 21 on GraalVM so that JavaScript (ECMAScript) can be tested against Java.
 
 ## Major Changes
 
 - **JUnit 5 compatibility** - upgraded to JUnit 5 with vintage mode support for side-by-side compatibility
 - **Enhanced compiler warnings** - all warnings now treated as errors for improved code quality
 - **Modernized test infrastructure** - supports both JUnit 4 JavaScript tests and modern JUnit 5 Java tests
-
-## Installation / Maven Central
-
-Browse all published versions on Maven Central: [central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions)
-
-JUnit-JS is a JUnit runner that executes JavaScript test suites inside the JVM using GraalVM JavaScript, so you can test your JavaScript with the same JUnit infrastructure as your Java tests.
-
-**Maven:**
-
-```xml
-<dependency>
-    <groupId>org.bitbucket.thinbus</groupId>
-    <artifactId>junit-js</artifactId>
-    <version>2.0.1</version>
-    <scope>test</scope>
-</dependency>
-```
-
-**Gradle (Groovy DSL):**
-
-```groovy
-testImplementation 'org.bitbucket.thinbus:junit-js:2.0.1'
-```
-
-**Gradle (Kotlin DSL):**
-
-```kotlin
-testImplementation("org.bitbucket.thinbus:junit-js:2.0.1")
-```
-
-**sbt:**
-
-```scala
-libraryDependencies += "org.bitbucket.thinbus" % "junit-js" % "2.0.1" % Test
-```
-
-**Quick usage** — annotate a test suite with the JavaScript files to run and the JS runner:
-
-```java
-import org.bitbucket.thinbus.junitjs.JSRunner;
-import org.bitbucket.thinbus.junitjs.Tests;
-import org.junit.runner.RunWith;
-
-@Tests({"ExampleTestOne.js", "ExampleTestTwo.js"})
-@RunWith(JSRunner.class)
-public class ExampleTestSuite { }
-```
-
-See the [Using](#using) section below for a full example, including the JavaScript side. Running the tests requires GraalVM JavaScript on Java 21+.
 
 ## Using
 
@@ -94,7 +45,7 @@ In the JavaScript test files:
 
 ```javascript
 // Load the scripts you want to test
-load("src/main/webapp/js/amaze-balls.js");
+load("src/main/java/org/bitbucket/thinbus/junitjs/examples/FileUnderTest.js");
 
 tests({
     // org.junit.Assert is imported by default
@@ -171,3 +122,53 @@ class ModernJavaTest {
     }
 }
 ```
+
+## Installation / Maven Central
+
+Browse all published versions on Maven Central: [central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js/versions)
+
+JUnit-JS is a JUnit runner that executes JavaScript test suites inside the JVM using GraalVM JavaScript, so you can test your JavaScript with the same JUnit infrastructure as your Java tests.
+
+**Maven:**
+
+```xml
+<dependency>
+    <groupId>org.bitbucket.thinbus</groupId>
+    <artifactId>junit-js</artifactId>
+    <version>2.0.1</version>
+    <scope>test</scope>
+</dependency>
+```
+
+**Gradle (Groovy DSL):**
+
+```groovy
+testImplementation 'org.bitbucket.thinbus:junit-js:2.0.1'
+```
+
+**Gradle (Kotlin DSL):**
+
+```kotlin
+testImplementation("org.bitbucket.thinbus:junit-js:2.0.1")
+```
+
+**sbt:**
+
+```scala
+libraryDependencies += "org.bitbucket.thinbus" % "junit-js" % "2.0.1" % Test
+```
+
+**Quick usage** — annotate a test suite with the JavaScript files to run and the JS runner:
+
+```java
+import org.bitbucket.thinbus.junitjs.JSRunner;
+import org.bitbucket.thinbus.junitjs.Tests;
+import org.junit.runner.RunWith;
+
+@Tests({"ExampleTestOne.js", "ExampleTestTwo.js"})
+@RunWith(JSRunner.class)
+public class ExampleTestSuite { }
+```
+
+See the [Using](#using) section above for a full example, including the JavaScript side. Running the tests requires GraalVM JavaScript on Java 21+.
+
