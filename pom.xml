@@ -169,7 +169,8 @@
                 </executions>
                 <configuration>
                     <skip>${gpg.skip}</skip>
-                    <keyname>8098731549E2457C2873A8D3B1973C29239EC912</keyname>
+                    <!-- Key selection comes from the GPG_KEYNAME Actions secret
+                         (-Dgpg.keyname); a pom pin takes precedence over it on CI. -->
                     <gpgArguments>
                         <arg>--pinentry-mode</arg>
                         <arg>loopback</arg>
