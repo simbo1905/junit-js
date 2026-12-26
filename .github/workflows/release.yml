@@ -4,81 +4,80 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release version (e.g., v2.0.0)'
-        required: true
-        type: string
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 30
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - name: Set up JDK 21
-      uses: actions/setup-java@v4
-      with:
-        java-version: 21
-        distribution: 'temurin'
-        
-    - name: Cache Maven dependencies
-      uses: actions/cache@v4
-      with:
-        path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-        restore-keys: ${{ runner.os }}-m2
-        
-    - name: Run full test suite
-      run: mvn clean test
-      
-    - name: Build release artifacts
-      run: mvn clean package
-      
-    - name: Generate Javadoc
-      run: mvn javadoc:jar
-      
-    - name: Generate sources JAR
-      run: mvn source:jar
-      
-    - name: Extract version from pom.xml
-      id: version
-      run: |
-        VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
-        echo "Version: $VERSION"
-        
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@v2
-      with:
-        tag_name: ${{ github.event.inputs.version || github.ref_name }}
-        name: Release ${{ steps.version.outputs.version }}
-        body: |
-          ## Release ${{ steps.version.outputs.version }}
-          
-          ### Changes
-          - See [CHANGELOG.md](CHANGELOG.md) for detailed changes
-          
-          ### Requirements
-          - Java 21 or higher
-          - Maven 3.6.0 or higher
-          
-          ### Installation
-          ```xml
-          <dependency>
-              <groupId>org.bitbucket.thinbus</groupId>
-              <artifactId>junit-js</artifactId>
-              <version>${{ steps.version.outputs.version }}</version>
-              <scope>test</scope>
-          </dependency>
-          ```
-        files: |
-          target/*.jar
-          target/*.pom
-        draft: false
-        prerelease: false
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java, Central creds and GPG
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release with notes
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## Maven Central Artifact
+
+            Published under `org.bitbucket.thinbus` at version `${{ steps.version.outputs.version }}`: [`junit-js`](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js).
+
+      - name: Build and Deploy to Central
+        id: deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_KEYNAME: ${{ secrets.GPG_KEYNAME }}
+        run: |
+          KN="${{ secrets.GPG_KEYNAME }}"
+          EXTRA=""
+          if [ -n "$KN" ]; then EXTRA="-Dgpg.keyname=$KN"; fi
+          if mvn -B -ntp \
+            -Dgpg.passphrase="${{ secrets.GPG_PASSPHRASE }}" \
+            $EXTRA \
+            clean deploy; then
+            echo "Central deploy succeeded (fresh publish)."
+          else
+            V="${{ steps.version.outputs.version }}"
+            if curl -fsSL -o /dev/null \
+                "https://repo1.maven.org/maven2/org/bitbucket/thinbus/junit-js/${V}/junit-js-${V}.pom"; then
+              echo "Artifacts for ${V} are already live on Maven Central; treating duplicate-publish as success." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Central deploy failed and artifacts for ${V} are NOT live on Maven Central." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
