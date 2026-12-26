@@ -3,7 +3,7 @@
 <!-- github-only:start -->
 [![Build](https://github.com/simbo1905/junit-js/actions/workflows/ci.yml/badge.svg)](https://github.com/simbo1905/junit-js/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/org.bitbucket.thinbus/junit-js)](https://central.sonatype.com/artifact/org.bitbucket.thinbus/junit-js)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0.txt)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://opensource.org/license/mit)
 ![Java 21+](https://img.shields.io/badge/Java-21%2B-orange)
 [![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/junit-js/blob/main/.agents/skills/junit-js/SKILL.md)
 <!-- github-only:end -->
@@ -21,7 +21,7 @@ This was originally a fork of https://github.com/benjiman/junit-js to get it up 
 
 ## Using
 
-See the example tests in this repo in `ExampleTestSuite` that deliberately have failing tests to show that tests can fail. The build won't run them automatically - you have to run them manually (e.g., in your IDE). For more sophisticated examples, check out the tests at [thinbus-srp-js](https://bitbucket.org/simon_massey/thinbus-srp-js).
+See the example tests in this repo in `ExampleTestSuiteManual` that deliberately have failing tests to show that tests can fail. Its name does not match Maven Surefire's configured `*Suite`, `*Test`, and `*Tests` includes, so the build does not run it automatically; run it manually (for example, in your IDE). For more sophisticated examples, check out the tests at [thinbus-srp-js](https://bitbucket.org/simon_massey/thinbus-srp-js).
 
 Create a test suite with annotations listing the JavaScript test files to run:
 
@@ -36,7 +36,7 @@ import org.junit.runner.RunWith;
     "TestFileUnderTest.js"
 })
 @RunWith(JSRunner.class)
-public class ExampleTestSuite {
+public class ExampleTestSuiteManual {
     
 }
 ```
@@ -99,25 +99,26 @@ JUnit-JS 2.x introduces full JUnit 5 compatibility while maintaining backward co
 Example JUnit 5 test alongside JavaScript tests:
 
 ```java
-@ExtendWith(MockitoExtension.class)
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 class ModernJavaTest {
-    
+
     @Test
     @DisplayName("JUnit 5 compatibility verification")
     void verifyJUnit5Compatibility() {
-        // Modern JUnit 5 assertions
-        assertAll("JUnit 5 compatibility",
-            () -> assertThat("junit-js framework").hasSize(24),
-            () -> assertThat("junit-js framework".split(" ")).hasSize(2)
-        );
+        assertEquals(2, "junit-js framework".split(" ").length);
     }
-    
+
     @Nested
     @DisplayName("Nested test examples")
     class NestedTests {
         @Test
         void nestedTestExample() {
-            assertTrue(true, "Nested tests work perfectly");
+            assertEquals("junit-js", "junit-js");
         }
     }
 }
@@ -167,7 +168,7 @@ import org.junit.runner.RunWith;
 
 @Tests({"ExampleTestOne.js", "ExampleTestTwo.js"})
 @RunWith(JSRunner.class)
-public class ExampleTestSuite { }
+public class ExampleTestSuiteManual { }
 ```
 
 See the [Using](#using) section above for a full example, including the JavaScript side. Running the tests requires GraalVM JavaScript on Java 21+.
