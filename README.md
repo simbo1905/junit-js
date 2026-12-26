@@ -13,25 +13,11 @@ Copyright (c) 2015, 2019, 2025 Simon Massey
 
 This was originallly a fork of https://github.com/benjiman/junit-js to get it up onto maven central. Yet that was based on Rhino and Nashorn on Java 8. It has now been upgraded to Java 21 on GraalVM to that JavaScript or EMCAScript can be tested against Java. 
 
-## Breaking Changes in 3.0.0
+## Major Changes
 
 - **JUnit 5 compatibility** - upgraded to JUnit 5 with vintage mode support for side-by-side compatibility
 - **Enhanced compiler warnings** - all warnings now treated as errors for improved code quality
 - **Modernized test infrastructure** - supports both JUnit 4 JavaScript tests and modern JUnit 5 Java tests
-
-## Maven Dependency
-
-```xml
-<dependency>
-    <groupId>org.bitbucket.thinbus</groupId>
-    <artifactId>junit-js</artifactId>
-    <version>3.0.0</version>
-</dependency>
-```
-
-**Requirements:**
-- Java 21 or higher
-- Maven 3.6+ or Gradle 7+
 
 ## Installation / Maven Central
 
@@ -153,7 +139,7 @@ See `TestFileUnderTest.js` for examples of using the stubbing functionality.
 
 ## JUnit 5 Compatibility
 
-Version 3.0.0 introduces full JUnit 5 compatibility while maintaining backward compatibility with existing JUnit 4 JavaScript tests through JUnit Vintage engine:
+JUnit-JS 2.x introduces full JUnit 5 compatibility while maintaining backward compatibility with existing JUnit 4 JavaScript tests through JUnit Vintage engine:
 
 - **Side-by-side execution** - JUnit 4 JavaScript tests and JUnit 5 Java tests run together
 - **Modern test features** - supports JUnit 5 annotations, nested tests, and advanced assertions
